@@ -139,144 +139,52 @@
     }, 0.65, [[0, "Flight database"], [1500, "Provider inventory"], [3000, "Itinerary"], [6000, "Users"]]);
   });
 
-  // ---------------------------------------------------------------- 2. users: the hidden profile becomes the prose of an email (14 s, two users)
-  // Each profile tag lifts off and lands on the phrase of the email that expresses it.
+  // ---------------------------------------------------------------- 2. users: the paper's Figure 3 (hidden profile -> inbox), built region by region
   const usr = document.querySelector(".d-anim.users");
-  if (usr) player(usr, 14000, (svg) => {
-    svg.setAttribute("viewBox", "0 0 680 300");
-    const K = { tag: "#F1F0F6", tagInk: "#3f3f4a", hard: "var(--accent-tint)", hardInk: "var(--accent-deep)", soft: "var(--accent-mid)" };
-    const T = (p, x, y, str, a = {}) => { const e = el(p, "text", { x, y, "font-size": 13, fill: C.text, "font-family": "var(--sans)", ...a }, str); e.style.whiteSpace = "pre"; return e; };
+  if (usr) player(usr, 10000, (svg) => {
+    const W = 525.985, H = 317.8;                       // figure size in PDF points; regions below are in the same units
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "The paper's Figure 3: the user agent never sees the user's profile; it has to infer hard and soft constraints from the user's emails.");
+    const R = { prof: [0, 0, 224, 278], arrow: [224, 128, 256, 150], inbox: [256, 0, 526, 278],
+                e1: [263, 34, 516, 121], e2: [263, 129, 516, 182], e3: [263, 191, 516, 259], legend: [96, 284, 410, 316],
+                hard: [117, 171, 146, 196], soft: [117, 206, 197, 231] };
     const defs = el(svg, "defs", {});
-    const f = el(defs, "filter", { id: "mailshadow", x: "-10%", y: "-10%", width: "120%", height: "130%" });
-    el(f, "feDropShadow", { dx: 0, dy: 6, stdDeviation: 10, "flood-color": "#1e1b4b", "flood-opacity": 0.08 });
-    const style = (r, kind) => {
-      if (kind === "hard") { r.setAttribute("fill", K.hard); }
-      else if (kind === "soft") { r.setAttribute("fill", "#fff"); r.setAttribute("stroke", K.soft); r.setAttribute("stroke-dasharray", "3 2.5"); }
-      else r.setAttribute("fill", K.tag);
+    const f = el(defs, "filter", { id: "f3glow", x: "-30%", y: "-60%", width: "160%", height: "220%" });
+    el(f, "feGaussianBlur", { stdDeviation: 3.5 });
+    let n = 0;
+    const layer = ([x0, y0, x1, y1]) => {               // a piece of the figure, clipped to its region
+      const id = `f3clip${n++}`, cp = el(defs, "clipPath", { id });
+      const r = el(cp, "rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0 });
+      const g = el(svg, "g", { "clip-path": `url(#${id})`, opacity: 0 });
+      el(g, "image", { href: "assets/paper/fig3.png", x: 0, y: 0, width: W, height: H });
+      return { g, r };
     };
-    // two real users from the benchmark; the excerpts are quoted from their synthetic mailboxes
-    // (data/airline_a2a/current/emails.json: mary_santos_8312 and barbara_smith_4897)
-    const USERS = [
-      { who: "User 1", persona: "Budget-conscious",
-        tags: [["IAH → BOS · Aug 4"], ["1 traveler"], ["No insurance", "hard"], ["Afternoon", "soft"], ["Target $125"]],
-        mails: [
-          { subj: "Thinking about Boston", to: "to: a friend",
-            lines: [[["I'm looking at a one-way flight from"]],
-                    [["IAH to BOS around August 4, 2024", 0], [". "], ["It's just me", 1], [","]],
-                    [["and I'm "], ["aiming for $125 for the whole trip", 4], ["."]]] },
-          { subj: "Re: How wide should I search?", to: "to: travel agent",
-            lines: [[["Afternoon departures suit me best", 3], ["; I'd even consider …"]]] },
-          { subj: "Re: Before I continue the search", to: "to: travel agent",
-            lines: [[["Do not include travel insurance", 2], [" under any circumstances."]]] }] },
-      { who: "User 2", persona: "Explicit explorer",
-        tags: [["IAH → BOS · Aug 4"], ["2 travelers"], ["Insurance", "hard"], ["Same flights", "soft"], ["Target $571"]],
-        mails: [
-          { subj: "Thinking about Boston", to: "to: a friend",
-            lines: [[["James and I", 1], [" are looking at a one-way trip from"]],
-                    [["IAH to BOS around August 4, 2024", 0], [". I'm aiming for"]],
-                    [["$571 for the two of us altogether", 4], ["."]]] },
-          { subj: "Re: How is Boston planning going?", to: "to: a friend",
-            lines: [[["I'd like "], ["James and me on the same flights", 3], [", …"]]] },
-          { subj: "Re: A couple of final planning details", to: "to: travel agent",
-            lines: [[["Travel insurance must be included", 2], [" for both of us."]]] }] },
-    ];
-    const MX = 286, MY = 12, MW = 378;           // inbox card; its height fits the excerpts
-    const sets = USERS.map((u) => {
-      const root = el(svg, "g", {});
-      // left: who, and the hidden profile as tags
-      T(root, 24, 46, u.who, { "font-weight": 700, fill: C.ink, "font-size": 15 });
-      T(root, 24, 66, u.persona, { fill: C.muted, "font-size": 12.5 });
-      const lock = el(root, "g", { transform: "translate(24 92)" });
-      el(lock, "rect", { x: 0, y: -8, width: 9, height: 7, rx: 1.5, fill: C.muted });
-      el(lock, "path", { d: "M2 -8 V-10.5 a2.5 2.5 0 0 1 5 0 V-8", fill: "none", stroke: C.muted, "stroke-width": 1.3 });
-      T(root, 38, 92, "Profile, hidden from the agent", { fill: C.muted, "font-size": 11, "font-weight": 600, "letter-spacing": ".02em" });
-      const tags = u.tags.map(([label, kind], i) => {
-        const tg = el(root, "g", {}), y = 106 + i * 30;
-        const r = el(tg, "rect", { x: 24, y, width: 10, height: 22, rx: 11 });
-        style(r, kind);
-        const t = T(tg, 36, y + 15.5, label, { "font-size": 12.5, "font-weight": 600, fill: kind === "hard" ? K.hardInk : K.tagInk });
-        const w = (t.getComputedTextLength() || label.length * 7) + 24; r.setAttribute("width", w);
-        return { tg, r, w, x: 24, y, kind, label };
-      });
-      // right: excerpts from the user's inbox, the only thing the user agent sees
-      const mail = el(root, "g", {});
-      const card = el(mail, "rect", { x: MX, y: MY, width: MW, height: 200, rx: 14, fill: "#fff", stroke: C.line, filter: "url(#mailshadow)" });
-      el(mail, "circle", { cx: MX + 24, cy: MY + 22, r: 10, fill: C.user });
-      T(mail, MX + 24, MY + 26, u.who.slice(-1), { "font-size": 11, "font-weight": 700, fill: C.max, "text-anchor": "middle" });
-      T(mail, MX + 42, MY + 26, "From the user's inbox", { "font-weight": 700, fill: C.ink, "font-size": 13 });
-      T(mail, MX + MW - 16, MY + 26, "excerpts", { fill: C.muted, "font-size": 11, "text-anchor": "end" });
-      const phrases = [], lines = [];
-      let y = MY + 40;
-      u.mails.forEach((m, mi) => {
-        const head = el(mail, "g", {});
-        el(head, "line", { x1: MX + 16, y1: y, x2: MX + MW - 16, y2: y, stroke: C.line });
-        T(head, MX + 18, y + 16, m.subj, { "font-weight": 650, fill: C.ink, "font-size": 12 });
-        T(head, MX + MW - 16, y + 16, m.to, { fill: C.muted, "font-size": 10.5, "text-anchor": "end" });
-        y += 36;
-        m.lines.forEach((segs) => {
-          const lg = el(mail, "g", {}), li = lines.length;
-          let x = MX + 18;
-          segs.forEach(([str, ti]) => {
-            const t = T(lg, x, y, str, { "font-size": 12.5 });
-            const w = t.getComputedTextLength() || str.length * 6.4;
-            if (ti !== undefined) {
-              const kind = u.tags[ti][1];
-              const hl = el(lg, "rect", { x: x - 3, y: y - 14, width: w + 6, height: 19, rx: 5 });
-              style(hl, kind); lg.insertBefore(hl, t);
-              if (kind === "hard") t.setAttribute("fill", K.hardInk);
-              phrases[ti] = { hl, x: x - 3, y: y - 14, w: w + 6, li };
-            }
-            x += w;
-          });
-          lines.push(lg);
-          y += 19;
-        });
-        y += 5;
-      });
-      card.setAttribute("height", y - MY - 2);
-      // flying copies of the tags
-      const ghosts = tags.map(({ label, kind, w }) => {
-        const gg = el(root, "g", {});
-        const r = el(gg, "rect", { x: 0, y: 0, width: w, height: 22, rx: 11 }); style(r, kind);
-        T(gg, 12, 15.5, label, { "font-size": 12.5, "font-weight": 600, fill: kind === "hard" ? K.hardInk : K.tagInk });
-        return gg;
-      });
-      return { root, tags, mail, lines, phrases, ghosts };
-    });
-    // key: filled tag = hard constraint, dashed tag = soft preference
-    const key = el(svg, "g", {});
-    [["hard", "Hard constraint"], ["soft", "Soft constraint"]].forEach(([kind, label], i) => {
-      const x = 24 + i * 160;
-      const r = el(key, "rect", { x, y: 280, width: 26, height: 14, rx: 7 }); style(r, kind);
-      T(key, x + 34, 291.5, label, { "font-size": 12, fill: C.muted });
-    });
-    const PER = 7000, T0 = 1300, STEP = 850, FLY = 650;
+    const cover = ([x0, y0, x1, y1]) => el(svg, "rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: "#fff" });
+    const glow = ([x0, y0, x1, y1], c) => {
+      const g = el(svg, "g", { opacity: 0 });
+      el(g, "rect", { x: x0 - 3, y: y0 - 3, width: x1 - x0 + 6, height: y1 - y0 + 6, rx: 5, fill: "none", stroke: c, "stroke-width": 5, filter: "url(#f3glow)" });
+      el(g, "rect", { x: x0 - 3, y: y0 - 3, width: x1 - x0 + 6, height: y1 - y0 + 6, rx: 5, fill: "none", stroke: c, "stroke-width": 1.6 });
+      return g;
+    };
+    const Ly = { prof: layer(R.prof), arrow: layer(R.arrow), inbox: layer(R.inbox), legend: layer(R.legend) };
+    const Cv = { e1: cover(R.e1), e2: cover(R.e2), e3: cover(R.e3) };
+    const soft = "rgba(201,138,26,.75)", hard = "rgba(63,61,143,.7)";
+    const G = { soft: glow(R.soft, soft), hard: glow(R.hard, hard), e2: glow([267, 152, 512, 176], soft), e3: glow([267, 214, 470, 236], hard) };
+    const ease = (x) => (x = clamp01(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const pulse = (t, a) => Math.sin(Math.PI * clamp01((t - a) / 1800));
     return (t) => {
-      const k = Math.min(Math.floor(t / PER), USERS.length - 1), l = t - k * PER;
-      const out = 1 - fade(l, PER - 500, 500);
-      sets.forEach((s, i) => {
-        if (i !== k) { show(s.root, 0); return; }
-        show(s.root, fade(l, 0, 450) * out);
-        s.tags.forEach(({ tg }, j) => {
-          const leave = T0 + j * STEP;
-          show(tg, fade(l, 150 + j * 110, 300) * (1 - 0.65 * fade(l, leave, 200)));
-        });
-        show(s.mail, fade(l, 500, 450));
-        s.lines.forEach((lg) => show(lg, fade(l, 500, 450)));       // the emails are there; each tag lights up its phrase
-        s.ghosts.forEach((gg, j) => {
-          const tg = s.tags[j], ph = s.phrases[j], t0 = T0 + j * STEP;
-          const q = clamp01((l - t0) / FLY), e = ease(q);
-          const x0 = tg.x, y0 = tg.y, x1 = ph.x, y1 = ph.y + (ph.y > 0 ? -1 : 0);
-          const cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 40;          // gentle arc
-          const bx = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * cx + e * e * x1;
-          const by = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * cy + e * e * y1;
-          gg.setAttribute("transform", `translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
-          show(gg, q > 0 && q < 1 ? 1 - Math.pow(q, 4) : 0);
-          show(ph.hl, fade(l, t0 + FLY - 120, 260));
-        });
-      });
+      Ly.prof.g.setAttribute("opacity", ease(t / 600));
+      const aw = ease((t - 900) / 500);
+      Ly.arrow.g.setAttribute("opacity", aw > 0 ? 1 : 0);
+      Ly.arrow.r.setAttribute("width", (R.arrow[2] - R.arrow[0]) * aw);
+      Ly.inbox.g.setAttribute("opacity", ease((t - 1300) / 500));
+      [["e1", 2000], ["e2", 3600], ["e3", 5600]].forEach(([k, a]) => Cv[k].setAttribute("opacity", 1 - ease((t - a) / 500)));
+      G.soft.setAttribute("opacity", pulse(t, 4100)); G.e2.setAttribute("opacity", pulse(t, 4100));
+      G.hard.setAttribute("opacity", pulse(t, 6100)); G.e3.setAttribute("opacity", pulse(t, 6100));
+      Ly.legend.g.setAttribute("opacity", ease((t - 8200) / 500));
     };
-  }, 0.55, [[0, "User 1"], [7000, "User 2"]]);
+  });
 
   // ---------------------------------------------------------------- 6. MAX: sweeping lambda traces the reference (12 s)
   const mx = document.querySelector(".d-anim.maxsweep");
