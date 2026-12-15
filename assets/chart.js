@@ -53,7 +53,6 @@
   el("line", { class: "axis", x1: X(0), x2: X(0), y1: Y(0), y2: Y(1) });
   el("text", { class: "alabel", x: (X(0) + X(1)) / 2, y: H - 18, "text-anchor": "middle" }).textContent = "Provider reward";
   el("text", { class: "alabel", transform: `translate(18 ${(Y(0) + Y(1)) / 2}) rotate(-90)`, "text-anchor": "middle" }).textContent = "User reward";
-  el("text", { class: "corner", x: X(1) - 4, y: Y(1) + 16, "text-anchor": "end" }).textContent = "both sides happy ↗";
 
   const region = el("path", { class: "gaparea" });
   const defs = el("defs", {});
@@ -61,7 +60,7 @@
   const maskPath = el("path", { fill: "none", stroke: "#fff", "stroke-width": 14, "stroke-linecap": "round" }, mask);
   const maxLine = el("path", { class: "max", mask: "url(#max-reveal)" });
   const maxLbl = el("text", { class: "maxlbl", "text-anchor": "start" });
-  maxLbl.textContent = "MAX";
+  maxLbl.textContent = "Optimal outcome";
   const gapLayer = el("g", {});
   const dotLayer = el("g", {});
   const lblLayer = el("g", {});

@@ -447,3 +447,21 @@ ul.defs li { margin: .3em 0; line-height: 1.6; }
 .chart-controls .seg-i span { display: block; font: 500 .76rem var(--sans); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chart-box:not(.asym) .seg-i[data-goto="1"] span, .chart-box.asym .seg-i[data-goto="2"] span { color: var(--ink); }
 .chart-controls .play { margin-top: -4px; }
+.hero .links { text-align: center; margin: 14px 0 0; }
+.hero .links .btn { display: inline-block; margin: 0 6px; padding: 7px 18px; border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink); font: 600 .9rem var(--sans); text-decoration: none; }
+.hero .links .btn:hover { background: var(--ink); color: #fff; }
+
+/* hero: animation with the story text beside it (stacks on narrow screens) */
+.wrap.wide.hero-anim { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: center; max-width: 1480px; }
+.hero-anim .fig2-player { max-width: none; }
+.hero-story { min-height: 280px; display: flex; flex-direction: column; justify-content: center;
+  font: 500 1.45rem/1.35 var(--sans); color: var(--ink); letter-spacing: -.01em; }
+.hero-story p { margin: 0 0 18px; opacity: 0; }
+.hero-story .k { font-weight: 800; }
+.hero-story .u { color: #5B4FC4; font-weight: 700; }
+.hero-story .p { color: #B4622F; font-weight: 700; }
+.hero-story .acc { color: var(--max); font-weight: 800; }
+@media (max-width: 900px) {
+  .wrap.wide.hero-anim { grid-template-columns: 1fr; gap: 14px; }
+  .hero-story { min-height: 150px; font-size: 1.15rem; text-align: center; }
+}

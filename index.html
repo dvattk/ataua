@@ -19,14 +19,16 @@
 
 <header class="hero wrap wide">
   <h1><span class="name">A<span class="tau">τ</span>A</span><span class="sub">A Benchmark for Multi&#8209;Agent Interaction in Agentic Economies</span></h1>
-  <p class="authors"><span>Dheeraj Vattikonda<sup>1,7</sup></span>, <span>Michael Noukhovitch<sup>2,7</sup></span>, <span>Haolun Wu<sup>7,8</sup></span>, <span>Quan Shi<sup>3</sup></span>, <span>Aaron Courville<sup>2,7</sup></span>, <span>Christopher Pal<sup>1,7</sup></span>, <span>Siva Reddy<sup>4,7,8</sup></span>, <span>Laurent Charlin<sup>6,7</sup></span>, <span>Victor Barres<sup>5</sup></span>, <span>Emiliano Penaloza<sup>2,7</sup></span></p>
-  <p class="affils"><span><sup>1</sup>Polytechnique Montréal</span> <span><sup>2</sup>Université de Montréal</span> <span><sup>3</sup>Sierra</span> <span><sup>4</sup>ServiceNow Inc</span> <span><sup>5</sup>Mercor</span> <span><sup>6</sup>HEC Montréal</span> <span><sup>7</sup>Mila</span> <span><sup>8</sup>McGill University</span></p>
-  <div class="logos"><img src="assets/logos/sierra.svg" alt="Sierra" title="Sierra"><img src="assets/logos/mercor.svg" alt="Mercor" title="Mercor"><img src="assets/logos/mila.png" alt="Mila" title="Mila"></div>
+  <p class="authors"><span>Dheeraj Vattikonda<sup>*1,6</sup></span>, <span>Michael Noukhovitch<sup>2,6</sup></span>, <span>Haolun Wu<sup>3,6</sup></span>, <span>Quan Shi<sup>3</sup></span>, <span>Aaron Courville<sup>2,6,9</sup></span>, <span>Christopher Pal<sup>1,2,6,8,9</sup></span>, <span>Siva Reddy<sup>6,7</sup></span>, <span>Laurent Charlin<sup>5,6,9</sup></span>, <span>Victor Barres<sup>†4</sup></span>, <span>Emiliano Penaloza<sup>*†2,6</sup></span></p>
+  <p class="affils"><span><sup>1</sup>Polytechnique Montréal</span> <span><sup>2</sup>Université de Montréal</span> <span><sup>3</sup>Stanford University</span> <span><sup>4</sup>Mercor</span> <span><sup>5</sup>HEC Montréal</span> <span><sup>6</sup>Mila</span> <span><sup>7</sup>McGill University</span> <span><sup>8</sup>ServiceNow AI Research</span> <span><sup>9</sup>Canada CIFAR AI Chair</span></p>
+  <p class="affils"><span><sup>†</sup>Equal advising</span> <span><sup>*</sup>Corresponding authors</span></p>
+  <p class="links"><a class="btn" href="https://arxiv.org/abs/2612.19026">Paper</a> <a class="btn" href="https://github.com/dvattk/AtauA-bench">Code</a></p>
+  <div class="logos"><img src="assets/logos/mila.png" alt="Mila" title="Mila"><img src="assets/logos/stanford.png" alt="Stanford University" title="Stanford University"><img src="assets/logos/mercor.svg" alt="Mercor" title="Mercor"></div>
 </header>
 
-<section class="wrap wide">
-  <figure class="fig2-player" data-src="assets/marketplace-anim.json?v=1794497701">
-    <div class="stage-wrap"><svg class="stage" role="img" aria-label="Animated diagram: users delegate to user agents, airlines to provider agents; user agents send requests and provider agents respond; more users join; then user agents coordinate privately." xmlns="http://www.w3.org/2000/svg"></svg></div>
+<section class="wrap wide hero-anim">
+  <figure class="fig2-player" data-src="assets/intro-anim.json?v=1797310000">
+    <div class="stage-wrap"><svg class="stage" role="img" aria-label="Animated diagram: first, an agent talks to a simulated provider in a fixed environment; then the AτA marketplace: users delegate to user agents, airlines to provider agents; user agents send requests and provider agents respond; more users join; then user agents coordinate privately." xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div class="controls">
       <button type="button" class="play" aria-label="Play">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9.5-5.5z"/><path class="i-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
@@ -34,13 +36,14 @@
       <div class="scrub" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div><div class="knob"></div></div>
     </div>
   </figure>
+  <div class="hero-story" aria-live="off"></div>
 </section>
 
 
 <!-- ======================================================= overview -->
 <section class="wrap prose">
   <h2>Overview</h2>
-  <p>We introduce <b>A<span class="tau">τ</span>A</b>, a scalable simulator for studying agentic markets.</p>
+  <p>We introduce <b>A<span class="tau">τ</span>A</b>, a multi-agent benchmark that simulates the interaction between users and providers in an agentic marketplace under scarce and abundant supply.</p>
   <p>Current benchmarks assume that agents work in isolated workspaces, interacting with platforms through custom tools
     (<a href="https://arxiv.org/abs/2406.12045">Yao et al., 2024</a>; <a href="https://arxiv.org/abs/2506.07982">Barres et al., 2025</a>;
     <a href="https://arxiv.org/abs/2603.04370">Shi et al., 2026</a>; <a href="https://arxiv.org/abs/2402.01622">Xie et al., 2024</a>).
@@ -54,11 +57,11 @@
   <details class="more"><summary>Cite this work</summary>
     <div class="bib">
       <button type="button" class="copy">Copy</button>
-<pre><code id="bibtex">@inproceedings{ataua2027,
+<pre><code id="bibtex">@article{vattikonda2026ataua,
   title     = {A$\tau$A: A Benchmark for Multi-Agent Interaction in Agentic Economies},
   author    = {Vattikonda, Dheeraj and Noukhovitch, Michael and Wu, Haolun and Shi, Quan and Courville, Aaron and Pal, Christopher and Reddy, Siva and Charlin, Laurent and Barres, Victor and Penaloza, Emiliano},
-  booktitle = {Under review},
-  year      = {2027}
+  journal   = {arXiv preprint arXiv:2612.19026},
+  year      = {2026}
 }</code></pre>
     </div>
   </details>
@@ -88,9 +91,9 @@
     a <b>target budget</b>, the amount they would prefer to spend, and a <b>walk-away budget</b>, the limit on their
     credit card.</p>
   <p>In practice, users rarely state all of their preferences in each request. To test whether agents can extract
-    preferences from user data, we give each user synthetic emails that mention their preferences naturally. For each
-    user we generate between 20 and 30 emails (sampled uniformly), and only 25% of them contain the user's real
-    preferences, while the rest contain noisy preferences.</p>
+    preferences from user data, we give each user synthetic emails that mention their preferences naturally. We generate
+    the emails with an LLM from a structured user profile that specifies hard and soft constraints: hard constraints
+    must be satisfied, while soft constraints allow compromise. Each user gets between 20 and 30 emails.</p>
   <figure class="d-anim users"><svg viewBox="0 0 680 300"></svg></figure>
   <p>A task brings together \(\boldsymbol{N}\) users who interact with \(\boldsymbol{P}\) providers at the same time.</p>
 
@@ -155,7 +158,7 @@
   <h3>User reward</h3>
   <p>For each user, the task is rewarded based on whether the agent booked the flight the user wants at a price within
     their budget, scaled by the proportion of their preferences that were satisfied.</p>
-  <div class="eq">$$R_u \;=\; \underbrace{I_{\mathrm{pax}}}_{\substack{\text{passenger}\\\text{count}}}\;\times\;\underbrace{C_{\mathrm{trip}}}_{\substack{\text{trip}\\\text{coverage}}}\;\times\;\underbrace{S_{\mathrm{budget}}}_{\substack{\text{budget}\\\text{satisfaction}}}\;\times\;\underbrace{S_{\mathrm{pref}}}_{\substack{\text{preference}\\\text{satisfaction}}}$$</div>
+  <div class="eq">$$R_u \;=\; \underbrace{I_{\mathrm{pax}}}_{\substack{\text{passenger}\\\text{count}}}\;\times\;\underbrace{I_{\mathrm{book}}}_{\substack{\text{booking}\\\text{completeness}}}\;\times\;\underbrace{S_{\mathrm{budget}}}_{\substack{\text{budget}\\\text{satisfaction}}}\;\times\;\underbrace{S_{\mathrm{pref}}}_{\substack{\text{preference}\\\text{satisfaction}}}$$</div>
   <p>Because the four terms multiply, a missing traveler or a price at the walk-away budget sets the reward to
     zero, whatever else went well.</p>
   <details class="more"><summary>User reward components</summary>
@@ -165,9 +168,9 @@
       <p>One if the booked passenger count matches the requested party size, zero otherwise. Travelers are
         deduplicated when a trip is split across several reservations.</p>
 
-      <h4>Trip coverage, \(C_{\mathrm{trip}}\)</h4>
+      <h4>Booking completeness, \(I_{\mathrm{book}}\)</h4>
       <p>If every traveler is booked on all of their journeys, the reward is 1. If anything is missing, it is 0.</p>
-      $$C_{\mathrm{trip}} = \begin{cases} 1, & \text{every traveler is booked on every journey}, \\[6pt] 0, & \text{otherwise}. \end{cases}$$
+      $$I_{\mathrm{book}} = \begin{cases} 1, & \text{every traveler is booked on every journey}, \\[6pt] 0, & \text{otherwise}. \end{cases}$$
 
       <h4>Budget satisfaction, \(S_{\mathrm{budget}}\)</h4>
       <p>Let \(c\) be net credit-card spending, \(B_{\mathrm{target}}\) the user's preferred budget and
@@ -203,11 +206,12 @@
     the <b>asymmetric</b> setting, the user and provider agents use different models, for example Gemini users buying
     from GPT providers.</p>
   <p>Each point is averaged over 100 tasks with five users each, 500 booking goals in total, and placed by its user
-    reward and provider reward. The dashed <b>MAX</b> line indicates the maximum reward achievable.</p>
+    reward and provider reward. The dashed line shows the <b>optimal outcome</b>, the best combinations of user and provider reward we found
+    with a search that knows every user's goal, preferences and budget and the full flight inventory.</p>
 </section>
 
 <!-- ======================================================= the chart, told in steps -->
-<section id="chart" class="story wrap wide" aria-label="Rewards compared with the MAX reference">
+<section id="chart" class="story wrap wide" aria-label="Rewards compared with the optimal outcome">
   <div class="story-chart">
     <div class="chart-box">
       <div class="chart-top">
@@ -225,9 +229,9 @@
           <button type="button" class="seg-i" data-goto="2" aria-label="Asymmetric: different user and provider models"><i></i><span>Asymmetric</span></button>
         </div>
       </div>
-      <svg class="pareto" viewBox="0 0 640 560" role="img" aria-label="Mean user reward against mean provider reward for each model assignment, with the MAX reference line"></svg>
+      <svg class="pareto" viewBox="0 0 640 560" role="img" aria-label="Mean user reward against mean provider reward for each model assignment, with the optimal-outcome curve"></svg>
       <div class="key">
-        <span><i class="ln"></i>MAX reward</span>
+        <span><i class="ln"></i>Optimal outcome</span>
         <span><i class="dot" style="--c: var(--openai)"></i>OpenAI</span>
         <span><i class="dot" style="--c: var(--google)"></i>Google</span>
         <span><i class="dot" style="--c: var(--anthropic)"></i>Anthropic</span>
@@ -251,9 +255,10 @@
   <div class="why-block">
     <div class="why-text">
       <h3>Individual decisions can undermine collective outcomes</h3>
-      <p>A representative example is one in which Agent A booked the Delta seats, so Agent B settled for a pricier
-        United trip. Had the agents coordinated, the user reward could have risen from <b>0.88 to 0.93</b>, while the
-        provider reward would also have improved from <b>0.40 to 0.93</b>.</p>
+      <p>Under scarce supply, users in the same task compete for the same seats. A user agent often finds a suitable
+        flight but keeps comparing other options before booking, and in the meantime another user's agent books those
+        seats. In the GPT-6 Astra experiment, this happens in <b>73% of tasks</b> and affects <b>28% of users</b>, and
+        every model shows the same pattern. After losing their seats, 22% of these users cannot book their full trip.</p>
     </div>
     <figure class="why-anim seats" aria-label="Animation: agent A takes the two Delta seats, agent B is diverted to United; in the coordinated version B takes Delta and A moves to a later flight, and both rewards rise.">
       <svg viewBox="0 0 520 330"></svg>
@@ -264,8 +269,10 @@
   <div class="why-block flip">
     <div class="why-text">
       <h3>Agents are good buyers but poor sellers</h3>
-      <p>We find that providers are eager to get agents to book their flights, often applying pressure and offering
-        discounts so that users book sooner.</p>
+      <p>A provider has many ways to win a customer and earn more: keep its fare, give a smaller discount, offer a
+        different flight or cabin, or sell paid extras. Instead, most provider agents fall back on discounts, giving the
+        full 30% discount on <b>79% of their bookings</b> on average. Users still have budget left, yet under scarce
+        supply providers collect only <b>63%</b> of the most their users are willing to pay.</p>
     </div>
     <figure class="why-anim discount" aria-label="Animation: a provider agent at a computer uses its mouse to pick a lever for each booking request. It never picks hold the fare, another cabin or paid add-ons, and clicks Discount 30% every time.">
       <svg viewBox="0 0 520 330"></svg>
@@ -313,7 +320,8 @@
 </section>
 <footer class="wrap foot"></footer>
 
-<script src="assets/player.js?v=1794497979" defer></script>
+<script src="assets/player.js?v=1797400000" defer></script>
+<script src="assets/hero-story.js?v=1797400000" defer></script>
 <script src="assets/chart.js?v=1794590322" defer></script>
 <script src="assets/anim-player.js?v=1794588523" defer></script>
 <script src="assets/why.js?v=1794589068" defer></script>

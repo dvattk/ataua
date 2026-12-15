@@ -92,6 +92,7 @@
     }
 
     function render(t) {
+      root.dispatchEvent(new CustomEvent("fig-time", { detail: t }));
       let keys, ev, local, e;
       if (t < S2) { keys = scene1; ev = d.ev1; local = t; e = ease(clamp01((t - d.s1End) / d.morph)); }
       else { keys = scene2; ev = d.ev2; local = t - S2; e = 1; }
