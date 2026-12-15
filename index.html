@@ -13,7 +13,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
-<link rel="stylesheet" href="assets/style.css?v=1797400003">
+<link rel="stylesheet" href="assets/style.css?v=1797400008">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
 </header>
 
 <section class="wrap wide hero-anim">
-  <figure class="fig2-player" data-src="assets/intro-anim.json?v=1797310000">
+  <figure class="fig2-player" data-src="assets/intro-anim.json?v=1797400005">
     <div class="stage-wrap"><svg class="stage" role="img" aria-label="Animated diagram: first, an agent talks to a simulated provider in a fixed environment; then the AτA marketplace: users delegate to user agents, airlines to provider agents; user agents send requests and provider agents respond; more users join; then user agents coordinate privately." xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div class="controls">
       <button type="button" class="play" aria-label="Play">
@@ -245,9 +245,9 @@
     dates and airlines among its members. Under scarce supply, seat failures fell from <b>28% to under 1%</b> of Astra
     users. Claude Opus 5.5 users open a discussion only as a last resort, after their own options are exhausted, and by
     then most seats are gone. Their seat failures barely change, from 38% to 34%.</p>
-  <figure class="d-anim pfig" data-fig="f10" role="img" aria-label="The paper's Figure 10: share of users whose booking failed for lack of seats, multi-agent versus User Coordination, per model."></figure>
-  <p class="pf-cap"><b>Figure 10.</b> Users whose booking failed because there were not enough seats. Multi-agent
-    (hollow) vs. User Coordination (filled).</p>
+  <figure class="d-anim pfig" data-fig="f9" role="img" aria-label="The paper's Figure 9: change in scores from the multi-agent setting to User Coordination under scarce supply, per model."></figure>
+  <p class="pf-cap"><b>Figure 9.</b> User Coordination under scarce supply. Each row uses one model on both sides.
+    Δ shows the change in score from the multi-agent setting to User Coordination.</p>
 
   <h3>Provider Coordination</h3>
   <p>In Provider Coordination, the airlines in a task can open a private discussion to increase their combined reward.
@@ -276,8 +276,8 @@
 
 <script src="assets/player.js?v=1797400000" defer></script>
 <script src="assets/hero-story.js?v=1797400000" defer></script>
-<script src="assets/anim-player.js?v=1794588523" defer></script>
+<script src="assets/anim-player.js?v=1797400006" defer></script>
 <script src="assets/design.js?v=1797400002" defer></script>
-<script src="assets/paperfigs.js?v=1797400003" defer></script>
+<script src="assets/paperfigs.js?v=1797400008" defer></script>
 </body>
 </html>

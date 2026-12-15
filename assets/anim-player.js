@@ -2,7 +2,7 @@
 // build(svg, api) returns draw(t) for t in [0, duration). steps = [[startMs, label], ...]: one segment per step,
 // filling as it plays; clicking a segment jumps to the start of that step. Plays while on screen.
 // ?wt=<ms> pins the animation at one moment (for screenshots).
-window.animPlayer = function (fig, duration, build, speed = 1, steps = [[0, ""]]) {
+window.animPlayer = function (fig, duration, build, speed = 1, steps = [[0, ""]], once = false) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const svg = fig.querySelector("svg");
   const api = {};
@@ -20,7 +20,7 @@ window.animPlayer = function (fig, duration, build, speed = 1, steps = [[0, ""]]
   const btn = bar.querySelector(".play"), segs = [...bar.querySelectorAll(".seg-i")];
   const bounds = steps.map(([s], i) => [s, i + 1 < steps.length ? steps[i + 1][0] : duration]);
 
-  let t = 0, last = null, raf = 0, playing = false, userPaused = false;
+  let t = 0, last = null, raf = 0, playing = false, userPaused = false, done = false;   // once: stop at the end instead of looping
   const render = () => {
     draw(Math.min(t, duration - 1));
     bounds.forEach(([a, b], i) => {
@@ -29,8 +29,10 @@ window.animPlayer = function (fig, duration, build, speed = 1, steps = [[0, ""]]
     });
   };
   const frame = (now) => {
-    if (last !== null) t = (t + (now - last) * speed) % duration;
+    if (last !== null) t += (now - last) * speed;
     last = now;
+    if (once && t >= duration) { t = duration - 1; render(); done = true; setPlaying(false); return; }
+    t %= duration;
     render();
     raf = requestAnimationFrame(frame);
   };
@@ -44,8 +46,15 @@ window.animPlayer = function (fig, duration, build, speed = 1, steps = [[0, ""]]
   api.restart = () => { t = 0; render(); };
   api.redraw = render;
 
-  btn.addEventListener("click", () => { userPaused = playing; setPlaying(!playing); });
-  segs.forEach((b, i) => b.addEventListener("click", () => { t = bounds[i][0]; last = null; render(); }));
+  const toggle = () => {
+    if (!playing && done) { done = false; t = 0; render(); }      // replay from the start
+    userPaused = playing; setPlaying(!playing);
+  };
+  btn.addEventListener("click", toggle);
+  // clicking the animation itself pauses or resumes it, like a video
+  fig.style.cursor = "pointer";
+  fig.addEventListener("click", (e) => { if (!e.target.closest(".controls, button, a, select, input, label")) toggle(); });
+  segs.forEach((b, i) => b.addEventListener("click", () => { t = bounds[i][0]; last = null; done = false; render(); }));
 
   const wt = new URLSearchParams(location.search).get("wt");
   if (wt !== null) { t = +wt % duration; render(); return api; }
@@ -53,7 +62,7 @@ window.animPlayer = function (fig, duration, build, speed = 1, steps = [[0, ""]]
   else render();
   new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) setPlaying(false);
-    else if (!userPaused) setPlaying(true);
+    else if (!userPaused && !done) setPlaying(true);
   }), { threshold: 0.35 }).observe(fig);
   return api;
 };
