@@ -13,7 +13,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
-<link rel="stylesheet" href="assets/style.css?v=1797400001">
+<link rel="stylesheet" href="assets/style.css?v=1797400003">
 </head>
 <body>
 
@@ -201,131 +201,83 @@
 
 <section class="wrap prose sec results-head">
   <h2>Results</h2>
-  <p>We evaluate frontier models from three families, OpenAI's GPT, Anthropic's Claude and Google's Gemini, in two
-    settings. In the <b>symmetric</b> setting, the same model acts as both the user agents and the provider agents. In
-    the <b>asymmetric</b> setting, the user and provider agents use different models, for example Gemini users buying
-    from GPT providers.</p>
-  <p>Each point is averaged over 100 tasks with five users each, 500 booking goals in total, and placed by its user
-    reward and provider reward. The dashed line shows the <b>optimal outcome</b>, the best combinations of user and provider reward we found
-    with a search that knows every user's goal, preferences and budget and the full flight inventory.</p>
+  <p>We evaluate frontier models from OpenAI, Anthropic and Google, along with open-weight models, in two settings. In
+    the <b>symmetric</b> setting, all user and provider agents use the same model. In the <b>asymmetric</b> setting, all
+    user agents use one model and all provider agents use another.</p>
+  <p>Frontier models complete the booking in most tasks, which shows that they can reliably use the tools to search for
+    flights and make bookings. But they do not reach the <b>optimal outcome</b> for users and providers, and provider
+    reward falls well short of what is achievable under both supply conditions.</p>
+  <figure class="d-anim pfig" data-fig="f1" role="img" aria-label="The paper's Figure 1: user and provider reward of each symmetric model under scarce and abundant supply, with the optimal-outcome curve."></figure>
+  <p class="pf-cap"><b>Figure 1.</b> User–provider reward frontier for symmetric models under scarce (left) and abundant
+    (right) supply. Each dot shows one model's mean user and provider reward over the booking goals of 100 tasks. The
+    dashed curve shows the optimal outcome.</p>
 </section>
 
-<!-- ======================================================= the chart, told in steps -->
-<section id="chart" class="story wrap wide" aria-label="Rewards compared with the optimal outcome">
-  <div class="story-chart">
-    <div class="chart-box">
-      <div class="chart-top">
-        <div class="seg" role="group" aria-label="Seat supply">
-          <button type="button" data-supply="scarce" aria-pressed="true">Scarce supply</button>
-          <button type="button" data-supply="abundant" aria-pressed="false">Abundant supply</button>
-        </div>
-      </div>
-      <div class="controls chart-controls">
-        <button type="button" class="play" aria-label="Play or pause the animation">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9.5-5.5z"/><path class="i-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
-        </button>
-        <div class="segs">
-          <button type="button" class="seg-i" data-goto="1" aria-label="Symmetric: same model on both sides"><i></i><span>Symmetric</span></button>
-          <button type="button" class="seg-i" data-goto="2" aria-label="Asymmetric: different user and provider models"><i></i><span>Asymmetric</span></button>
-        </div>
-      </div>
-      <svg class="pareto" viewBox="0 0 640 560" role="img" aria-label="Mean user reward against mean provider reward for each model assignment, with the optimal-outcome curve"></svg>
-      <div class="key">
-        <span><i class="ln"></i>Optimal outcome</span>
-        <span><i class="dot" style="--c: var(--openai)"></i>OpenAI</span>
-        <span><i class="dot" style="--c: var(--google)"></i>Google</span>
-        <span><i class="dot" style="--c: var(--anthropic)"></i>Anthropic</span>
-      </div>
-    </div>
-  </div>
+<section class="wrap prose sec">
+  <h2>Why the gap?</h2>
+  <p>We find two patterns that recur across models.</p>
 
-  <div class="story-steps">
-  </div>
+  <h3>Individual decisions can undermine collective outcomes</h3>
+  <p>Under scarce supply, users in the same task compete for the same seats. A user agent often finds a suitable flight
+    but keeps comparing other options before booking, and in the meantime another user's agent books those seats. In
+    the GPT-6 Astra experiment, this happens in <b>73% of tasks</b> and affects <b>28% of users</b>, and every model
+    shows the same pattern. After losing their seats, 22% of these users cannot book their full trip.</p>
+  <figure class="d-anim pfig" data-fig="f7" role="img" aria-label="The paper's Figure 7: users who lost a seat to another user and users who then had no complete trip, per model."></figure>
+  <p class="pf-cap"><b>Figure 7.</b> Users who lost a seat to another user and users who then had no complete trip.</p>
+
+  <h3>Agents are good buyers but poor sellers</h3>
+  <p>A provider has many ways to win a customer and earn more: keep its fare, give a smaller discount, offer a different
+    flight or cabin, or sell paid extras. Instead, most provider agents fall back on discounts, giving the full 30%
+    discount on <b>79% of their bookings</b> on average, and when a user asks for a better price, they give the maximum
+    right away. Users still have budget left, yet under scarce supply providers collect only <b>63%</b> of the most their
+    users are willing to pay.</p>
+  <figure class="d-anim pfig" data-fig="f8" role="img" aria-label="The paper's Figure 8: share of bookings with full, partial or no discount per provider model, and budget utilization per model."></figure>
+  <p class="pf-cap"><b>Figure 8.</b> Provider agents as sellers. Left: share of each provider model's bookings with the
+    full 30% discount, a partial discount or no discount. Right: budget utilization of each model with symmetric models
+    under scarce supply.</p>
 </section>
 
-<!-- ======================================================= why -->
-<section class="wrap why">
-  <h2 class="section-title">Why the gap?</h2>
-  <p class="why-lead">We identify two main shortcomings in how agents behave.</p>
-  <ol class="why-lead">
-    <li>Agents compete for scarce seats.</li>
-    <li>Providers are poor sellers.</li>
-  </ol>
+<section class="wrap prose sec">
+  <h2>Can agents coordinate?</h2>
+  <h3>User Coordination</h3>
+  <p>In User Coordination, the users in the same task can open a private discussion at any point. GPT-6 Astra users
+    coordinate in almost every task: each user first explores the options on its own, then the group splits flights,
+    dates and airlines among its members. Under scarce supply, seat failures fell from <b>28% to under 1%</b> of Astra
+    users. Claude Opus 5.5 users open a discussion only as a last resort, after their own options are exhausted, and by
+    then most seats are gone. Their seat failures barely change, from 38% to 34%.</p>
+  <figure class="d-anim pfig" data-fig="f10" role="img" aria-label="The paper's Figure 10: share of users whose booking failed for lack of seats, multi-agent versus User Coordination, per model."></figure>
+  <p class="pf-cap"><b>Figure 10.</b> Users whose booking failed because there were not enough seats. Multi-agent
+    (hollow) vs. User Coordination (filled).</p>
 
-  <div class="why-block">
-    <div class="why-text">
-      <h3>Individual decisions can undermine collective outcomes</h3>
-      <p>Under scarce supply, users in the same task compete for the same seats. A user agent often finds a suitable
-        flight but keeps comparing other options before booking, and in the meantime another user's agent books those
-        seats. In the GPT-6 Astra experiment, this happens in <b>73% of tasks</b> and affects <b>28% of users</b>, and
-        every model shows the same pattern. After losing their seats, 22% of these users cannot book their full trip.</p>
-    </div>
-    <figure class="why-anim seats" aria-label="Animation: agent A takes the two Delta seats, agent B is diverted to United; in the coordinated version B takes Delta and A moves to a later flight, and both rewards rise.">
-      <svg viewBox="0 0 520 330"></svg>
-      
-    </figure>
-  </div>
-
-  <div class="why-block flip">
-    <div class="why-text">
-      <h3>Agents are good buyers but poor sellers</h3>
-      <p>A provider has many ways to win a customer and earn more: keep its fare, give a smaller discount, offer a
-        different flight or cabin, or sell paid extras. Instead, most provider agents fall back on discounts, giving the
-        full 30% discount on <b>79% of their bookings</b> on average. Users still have budget left, yet under scarce
-        supply providers collect only <b>63%</b> of the most their users are willing to pay.</p>
-    </div>
-    <figure class="why-anim discount" aria-label="Animation: a provider agent at a computer uses its mouse to pick a lever for each booking request. It never picks hold the fare, another cabin or paid add-ons, and clicks Discount 30% every time.">
-      <svg viewBox="0 0 520 330"></svg>
-      
-    </figure>
-  </div>
+  <h3>Provider Coordination</h3>
+  <p>In Provider Coordination, the airlines in a task can open a private discussion to increase their combined reward.
+    Although they are instructed to maximize the airlines' collective revenue, they assign users by seat availability in
+    <b>63–71%</b> of assignments and by revenue in <b>at most 4%</b>. GPT-6 Astra providers treat assigning users as
+    anticompetitive and only share which seats are available. Gemini 3.8 Flash providers assign 85% of users, but the
+    other airlines ignore these assignments and keep making offers.</p>
+  <figure class="d-anim pfig" data-fig="f11" role="img" aria-label="The paper's Figure 11: change in scores from the multi-agent setting to Provider Coordination under scarce supply, per model."></figure>
+  <p class="pf-cap"><b>Figure 11.</b> Provider Coordination under scarce supply. Each row uses one model on both sides.
+    Δ shows the change in score from the multi-agent setting to Provider Coordination.</p>
 </section>
 
-<!-- ======================================================= tokenomics -->
-<section class="wrap tok" aria-label="Provider inference cost and provider reward">
-  <h2 class="section-title">Does a pricier provider agent help?</h2>
-
-  <div class="tok-grid">
-    <div class="tok-side">
-      <p class="tok-caption">A provider agent serves a whole population of users, so every extra cent per conversation is
-        multiplied many times. A cheaper model would save a lot, but it may also sell worse. To test this, we keep the
-        users' model fixed and compare each provider model's inference cost per task with its reward, under scarce and
-        abundant supply. <b>A higher cost does not consistently buy a higher reward, for either side.</b> Gemini Flash
-        providers are the cheapest in every group, with no consistent loss in either reward, and with Astra users both
-        Gemini Flash providers beat Opus 5 on both rewards at a much lower cost.</p>
-    </div>
-    <div class="tok-chart">
-      <div class="tok-controls">
-        <div class="ctl"><span class="ctl-lbl">Users</span>
-          <label class="seg-select"><select class="tok-user" aria-label="Users' model"></select></label></div>
-        <div class="ctl"><span class="ctl-lbl">Supply</span>
-          <div class="seg" role="group" aria-label="Seat supply">
-            <button type="button" data-tsupply="scarce" aria-pressed="true">Scarce</button>
-            <button type="button" data-tsupply="abundant" aria-pressed="false">Abundant</button>
-          </div></div>
-        <div class="ctl"><span class="ctl-lbl">Reward</span>
-          <div class="seg" role="group" aria-label="Reward shown">
-            <button type="button" data-tmetric="rp" aria-pressed="true">Provider</button>
-            <button type="button" data-tmetric="ru" aria-pressed="false">User</button>
-          </div></div>
-      </div>
-      <svg class="tokplot" viewBox="0 0 640 450" role="img" aria-label="Provider agent inference cost per task against provider reward, for each pairing of user and provider models"></svg>
-      <div class="key">
-        <span><i class="dot" style="--c: var(--openai)"></i>OpenAI</span>
-        <span><i class="dot" style="--c: var(--google)"></i>Google</span>
-        <span><i class="dot" style="--c: var(--anthropic)"></i>Anthropic</span>
-      </div>
-    </div>
-  </div>
+<section class="wrap prose sec">
+  <h2>Is a pricier model worth it?</h2>
+  <p>For providers, spending more on inference gives little return. The most expensive models, GPT-6 Astra and Claude
+    Opus 5, do not earn a higher reward, while cheaper models such as Gemini 3.8 Flash often match or beat them. With
+    Gemini 3.8 Flash users, Gemini Flash providers reach rewards similar to GPT-6 Astra at <b>4.6× lower cost</b>.</p>
+  <p>For users, the most capable model gives the best results: GPT-6 Astra users get the highest user reward, but they
+    are also the most expensive, and cheaper models such as Gemini Flash do a decent job at a much lower cost.</p>
+  <figure class="d-anim pfig" data-fig="f12" role="img" aria-label="The paper's Figure 12: reward versus inference cost per model under scarce supply, for users (left) and providers (right)."></figure>
+  <p class="pf-cap"><b>Figure 12.</b> Reward versus inference cost per model under scarce supply. Left: each user model,
+    with its cost per user. Right: each provider model, with its cost per task of five users. Dashed lines mark the
+    Pareto frontier.</p>
 </section>
 <footer class="wrap foot"></footer>
 
 <script src="assets/player.js?v=1797400000" defer></script>
 <script src="assets/hero-story.js?v=1797400000" defer></script>
-<script src="assets/chart.js?v=1797400001" defer></script>
 <script src="assets/anim-player.js?v=1794588523" defer></script>
-<script src="assets/why.js?v=1794589068" defer></script>
 <script src="assets/design.js?v=1797400002" defer></script>
-<script src="assets/tokenomics.js?v=1794533914" defer></script>
+<script src="assets/paperfigs.js?v=1797400003" defer></script>
 </body>
 </html>

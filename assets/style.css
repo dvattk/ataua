@@ -465,3 +465,14 @@ ul.defs li { margin: .3em 0; line-height: 1.6; }
   .wrap.wide.hero-anim { grid-template-columns: 1fr; gap: 14px; }
   .hero-story { min-height: 150px; font-size: 1.15rem; text-align: center; }
 }
+
+/* the paper's figures (assets/paperfigs.js): wider than the text column */
+.d-anim.pfig { max-width: none; width: min(1040px, calc(100vw - 48px)); position: relative; left: 50%; transform: translateX(-50%); margin: 26px 0 8px; padding: 14px 18px 18px; }
+.pfig .pf-stage { position: relative; width: 100%; }
+.pfig .pf-stage img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.pfig .pf-cover { position: absolute; background: #fff; }
+.pfig .pf-row { display: flex; gap: 2.5%; align-items: flex-start; }
+.pfig .pf-key { display: block; width: 52%; margin: 4px auto 10px; }
+.pfig[data-fig="f8"] { width: min(900px, calc(100vw - 48px)); }
+.pfig[data-fig="f10"], .pfig[data-fig="f11"] { width: min(860px, calc(100vw - 48px)); }
+.pf-cap { font-size: .9rem; color: var(--muted, #5b5b66); margin: 6px 0 34px; }
