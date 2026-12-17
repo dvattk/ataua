@@ -13,7 +13,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
-<link rel="stylesheet" href="assets/style.css?v=1797400008">
+<link rel="stylesheet" href="assets/style.css?v=1797400009">
 </head>
 <body>
 
@@ -202,10 +202,29 @@
   <p>Frontier models complete the booking in most tasks, which shows that they can reliably use the tools to search for
     flights and make bookings. But they do not reach Pareto-optimal outcomes, and provider reward falls well short of
     what is achievable under both supply conditions.</p>
+  <div class="pf-switch"><div class="seg" role="group" aria-label="Model assignment">
+    <button type="button" aria-pressed="true" data-show="sym">Symmetric</button>
+    <button type="button" aria-pressed="false" data-show="asym">Asymmetric</button>
+  </div></div>
+  <div data-pane="sym">
   <figure class="d-anim pfig" data-fig="f1" role="img" aria-label="The paper's Figure 1: user and provider reward of each symmetric model under scarce and abundant supply, with the optimal-outcome curve."></figure>
   <p class="pf-cap"><b>Figure 1.</b> User–provider reward frontier for symmetric models under scarce (left) and abundant
     (right) supply. Each dot shows one model's mean user and provider reward over the booking goals of 100 tasks. The
     dashed curve shows the optimal outcome.</p>
+  </div>
+  <div data-pane="asym" hidden>
+  <figure class="d-anim pfig" data-fig="f5" role="img" aria-label="The paper's Figure 5: user and provider reward of each asymmetric user-to-provider model pair under scarce and abundant supply, with the optimal-outcome curve."></figure>
+  <p class="pf-cap"><b>Figure 5.</b> User–provider reward frontier for asymmetric models (user and provider agents use
+    different models) under scarce (left) and abundant (right) supply. Each dot shows one user → provider pair with its
+    mean user and provider reward over the booking goals of 100 tasks. P-labels identify the pairs. The dashed curve
+    shows the optimal outcome.</p>
+  </div>
+  <script>
+    document.querySelectorAll(".pf-switch button").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll(".pf-switch button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      document.querySelectorAll("[data-pane]").forEach((p) => p.hidden = p.dataset.pane !== b.dataset.show);
+    }));
+  </script>
 </section>
 
 <section class="wrap prose sec">
@@ -278,6 +297,6 @@
 <script src="assets/hero-story.js?v=1797400000" defer></script>
 <script src="assets/anim-player.js?v=1797400006" defer></script>
 <script src="assets/design.js?v=1797400002" defer></script>
-<script src="assets/paperfigs.js?v=1797400008" defer></script>
+<script src="assets/paperfigs.js?v=1797400009" defer></script>
 </body>
 </html>

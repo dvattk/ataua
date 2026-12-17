@@ -476,3 +476,5 @@ ul.defs li { margin: .3em 0; line-height: 1.6; }
 .pfig[data-fig="f8"] { width: min(900px, calc(100vw - 48px)); }
 .pfig[data-fig="f9"], .pfig[data-fig="f10"], .pfig[data-fig="f11"] { width: min(860px, calc(100vw - 48px)); }
 .pf-cap { font-size: .9rem; color: var(--muted, #5b5b66); margin: 6px 0 34px; }
+
+.pf-switch { display: flex; justify-content: center; margin: 18px 0 0; }

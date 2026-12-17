@@ -2,7 +2,7 @@
 (async function () {
   const figs = document.querySelectorAll(".pfig[data-fig]");
   if (!figs.length) return;
-  const M = await (await fetch("assets/paper/figs.json?v=1797400008")).json();
+  const M = await (await fetch("assets/paper/figs.json?v=1797400009")).json();
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const ease = (x) => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const pct = (v) => (v * 100).toFixed(3) + "%";
@@ -23,6 +23,16 @@
     // Figure 1: frame, all models together, then the optimal-outcome curve draws in
     f1: (root) => {
       const s = stage(root, M.f1.ar), base = img(s, "f1_base"), pts = img(s, "f1_pts"), max = img(s, "f1_max");
+      return [2500, (t) => {
+        base.style.opacity = ease(t / 300);
+        pts.style.opacity = ease((t - 400) / 500);
+        const w = ease((t - 1300) / 1000);
+        max.style.opacity = w > 0 ? 1 : 0; max.style.clipPath = `inset(0 ${pct(1 - w)} 0 0)`;
+      }];
+    },
+    // Figure 5 (asymmetric pairs): same build as Figure 1
+    f5: (root) => {
+      const s = stage(root, M.f5.ar), base = img(s, "f5_base"), pts = img(s, "f5_pts"), max = img(s, "f5_max");
       return [2500, (t) => {
         base.style.opacity = ease(t / 300);
         pts.style.opacity = ease((t - 400) / 500);
