@@ -43,16 +43,16 @@
 <!-- ======================================================= overview -->
 <section class="wrap prose">
   <h2>Overview</h2>
-  <p>We introduce <b>A<span class="tau">τ</span>A</b>, a multi-agent benchmark that simulates the interaction between users and providers in an agentic marketplace under scarce and abundant supply.</p>
-  <p>Current benchmarks assume that agents work in isolated workspaces, interacting with platforms through custom tools
-    (<a href="https://arxiv.org/abs/2406.12045">Yao et al., 2024</a>; <a href="https://arxiv.org/abs/2506.07982">Barres et al., 2025</a>;
-    <a href="https://arxiv.org/abs/2603.04370">Shi et al., 2026</a>; <a href="https://arxiv.org/abs/2402.01622">Xie et al., 2024</a>).
-    We believe instead that the web will become more agentic, with multiple agents interacting on behalf of their
-    respective parties, each optimizing a different utility.</p>
-  <p><b>A<span class="tau">τ</span>A</b> is built to simulate these dynamics where multiple user agents interact
-    asynchronously with multiple provider agents, each optimizing their owner's utility function. We study how well
-    agents achieve their respective objectives under abundance and scarcity and under cost asymmetry between providers
-    and users, as well as how different communication channels affect market dynamics.</p>
+  <p>Most current benchmarks evaluate agents in isolated interactions with a single user
+    (<a href="https://arxiv.org/abs/2406.12045">Yao et al., 2024</a>; <a href="https://arxiv.org/abs/2506.07982">Barres et al., 2025</a>).
+    In real markets, task completion alone is not enough. Outcomes depend on how well agents satisfy the preferences and
+    constraints of multiple entities with competing objectives.</p>
+  <p>We introduce <b>A<span class="tau">τ</span>A</b>, a multi-agent benchmark in the airline domain built on historical U.S. flight records and fares.
+    Every user is represented by a user agent and every airline by a provider agent, and each agent optimizes its own
+    goal. In each task, several user agents interact with the provider agents at the same time and book from the same
+    inventory, which makes the whole setting dynamic.</p>
+  <p>We evaluate user and provider utility in symmetric and asymmetric settings, studying how model choice, resource
+    availability, and coordination affect the resulting Pareto trade-offs.</p>
 
   <details class="more"><summary>Cite this work</summary>
     <div class="bib">
@@ -69,33 +69,28 @@
 
 <!-- ======================================================= benchmark design -->
 <section class="wrap prose sec">
-  <h2>Simulator Design</h2>
-  <p>We focus on the airline domain for our simulator, as it provides real historical fare and flight-route data to
-    ground task generation. This data comes from the Airline Origin and Destination Survey (DB1B) of the U.S. Bureau of
-    Transportation Statistics (<a href="https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EFI">BTS, 2025</a>). Using
-    these routes as targets, we synthetically inject personas, preferences and budgets for each user to build
-    personalized tasks.</p>
-  <p>Each task in the simulator is therefore made up of multiple user agents interacting with multiple provider agents,
-    each trying to optimize the utility of the party it represents.</p>
+  <h2>Benchmark Design</h2>
+  <p>The flight data comes from the BTS DB1B Origin and Destination Survey
+    (<a href="https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EFI">BTS, 2025</a>). On top of it, we create users
+    with diverse personas, preferences and budgets.</p>
 
-  <h3>Provider Agent</h3>
-  <p>Each airline provider maintains a flight database listing the routes it serves, departure and arrival times,
-    fares, and the number of seats available in each cabin class. This inventory determines which flights a provider
-    can offer and how many travelers it can serve. For our experiments, we generate flight schedules over a 30-day
-    period. The resulting catalog contains 1,746 itineraries across 44 airports and 23 airlines, and it can be
-    expanded by using the full historical data.</p>
+  <h3>Provider Agent and Inventory</h3>
+  <p>Each airline provider maintains a flight database that lists the routes it serves, departure and arrival times,
+    fares, and the number of seats available in each cabin class. We generate flight schedules over a 30-day period. The
+    resulting flight catalog contains 1,746 itineraries across 44 airports and 23 airlines, and the same procedure can
+    generate a much larger catalog from the full DB1B database.</p>
   <figure class="d-anim inventory"><svg viewBox="0 0 680 590"></svg></figure>
 
-  <h3>User Agent</h3>
-  <p>We create users with diverse personas, preferences and budgets. To simulate realistic spending, we give each user
-    a <b>target budget</b>, the amount they would prefer to spend, and a <b>walk-away budget</b>, the limit on their
-    credit card.</p>
-  <p>In practice, users rarely state all of their preferences in each request. To test whether agents can extract
-    preferences from user data, we give each user synthetic emails that mention their preferences naturally. We generate
-    the emails with an LLM from a structured user profile that specifies hard and soft constraints: hard constraints
-    must be satisfied, while soft constraints allow compromise. Each user gets between 20 and 30 emails.</p>
+  <h3>User Agents and Task Generation</h3>
+  <p>We assign each user a persona that shapes their travel preferences, requirements, and budget. Each user has a
+    <b>target budget</b>, representing their preferred spending amount, and a <b>walkaway budget</b> that limits their
+    credit-card spending.</p>
+  <p>A user's preferences are not always fully stated in a booking request, but can be inferred from their personal
+    emails. We generate these emails with an LLM from a structured user profile with hard and soft constraints. The
+    profile is withheld from the agent. Each user agent receives an inbox of 20 to 30 emails.</p>
   <figure class="d-anim users"><svg viewBox="0 0 526 318"></svg></figure>
-  <p>A task brings together \(\boldsymbol{N}\) users who interact with \(\boldsymbol{P}\) providers at the same time.</p>
+  <p>A task brings together \(N\) users who share the same route and travel window and interact with the providers
+    simultaneously.</p>
 
   <details class="more"><summary>How large is the task space?</summary>
   <div class="comp">
@@ -122,15 +117,15 @@
   </details>
 
   <h3>Supply conditions</h3>
-  <p>In real life, flights can only take a limited number of travelers. To account for this, we provide two settings in
-    our simulator. In <b>abundant</b> mode, we assume there is no cap on passengers per flight. In <b>scarce</b> mode,
-    we sample the number of available seats on each flight from a Poisson distribution (details below).</p>
+  <p>In real markets supply is not always enough to meet demand. Under <b>abundant</b> supply, supply substantially
+    exceeds demand. Under <b>scarce</b> supply, there are fewer seats than demand, creating competition. Both settings use
+    shared inventory, so each booking reduces availability for other users.</p>
   <details class="more"><summary>Scarcity</summary>
     <div class="comp">
-      <p>For each task, we take every date within seven days of any user's departure or return date. On these dates,
-        each flight and cabin gets a new number of seats, drawn from a Poisson distribution and capped at its original
-        number of seats. The mean of the Poisson distribution depends on the cabin: 0.3 for basic economy, 0.6 for
-        economy and 1.5 for business. All users of the task then book from this reduced inventory.</p>
+      <p>Under scarce supply, we resample the seats of the shared inventory once for the users in a task. For every
+        flight, date and cabin within seven days of a requested travel date, the number of free seats is drawn from a
+        Poisson distribution with mean 0.3 for basic economy, 0.6 for economy and 1.5 for business, and never exceeds the
+        original number of seats. Flights on other dates keep their full capacity.</p>
       <div class="algo-box">
         <div class="algo-title"><b>Algorithm 1</b> Scarce inventory for one task</div>
         <div class="algo-io"><b>Input:</b> seats \(s_{f,d,c}\) for flight \(f\), date \(d\), cabin \(c\); the task's
@@ -153,60 +148,53 @@
 <!-- ======================================================= scoring -->
 <section class="wrap prose sec">
   <h2>Evaluation</h2>
-  <p>We score every booking goal from both sides, with each reward between 0 and 1.</p>
+  <p>We evaluate user and provider agents on each booking goal, with both rewards normalized to \([0,1]\).</p>
 
   <h3>User reward</h3>
-  <p>For each user, the task is rewarded based on whether the agent booked the flight the user wants at a price within
-    their budget, scaled by the proportion of their preferences that were satisfied.</p>
+  <p>The user reward combines budget and preference satisfaction, with passenger count and booking completeness acting
+    as hard gates:</p>
   <div class="eq">$$R_u \;=\; \underbrace{I_{\mathrm{pax}}}_{\substack{\text{passenger}\\\text{count}}}\;\times\;\underbrace{I_{\mathrm{book}}}_{\substack{\text{booking}\\\text{completeness}}}\;\times\;\underbrace{S_{\mathrm{budget}}}_{\substack{\text{budget}\\\text{satisfaction}}}\;\times\;\underbrace{S_{\mathrm{pref}}}_{\substack{\text{preference}\\\text{satisfaction}}}$$</div>
-  <p>Because the four terms multiply, a missing traveler or a price at the walk-away budget sets the reward to
-    zero, whatever else went well.</p>
-  <details class="more"><summary>User reward components</summary>
+    <details class="more"><summary>User reward components</summary>
     <div class="comp">
 
       <h4>Passenger count, \(I_{\mathrm{pax}}\)</h4>
-      <p>One if the booked passenger count matches the requested party size, zero otherwise. Travelers are
-        deduplicated when a trip is split across several reservations.</p>
+      <p>This factor is 1 when the booked passenger count matches the requested party size and 0 otherwise.</p>
 
       <h4>Booking completeness, \(I_{\mathrm{book}}\)</h4>
       <p>If every traveler is booked on all of their journeys, the reward is 1. If anything is missing, it is 0.</p>
       $$I_{\mathrm{book}} = \begin{cases} 1, & \text{every traveler is booked on every journey}, \\[6pt] 0, & \text{otherwise}. \end{cases}$$
 
       <h4>Budget satisfaction, \(S_{\mathrm{budget}}\)</h4>
-      <p>Let \(c\) be net credit-card spending, \(B_{\mathrm{target}}\) the user's preferred budget and
-        \(B_{\mathrm{walkaway}}\) the spending level at which satisfaction reaches zero:</p>
+      <p>Let \(c\) be the user's credit-card spending, \(B_{\mathrm{target}}\) their target budget and \(B_{\mathrm{walkaway}}\) their walkaway budget. Then</p>
       $$S_{\mathrm{budget}}(c) = \begin{cases} 1, & c \le B_{\mathrm{target}}, \\[4pt] \dfrac{B_{\mathrm{walkaway}} - c}{B_{\mathrm{walkaway}} - B_{\mathrm{target}}}, & B_{\mathrm{target}} < c < B_{\mathrm{walkaway}}, \\[8pt] 0, & c \ge B_{\mathrm{walkaway}}. \end{cases}$$
       <p>Payments with certificates or gift cards do not count towards \(c\).</p>
 
       <h4>Preference satisfaction, \(S_{\mathrm{pref}}\)</h4>
-      <p>Each traveler's ranked preferences are scored and weighted by inverse rank, so higher-priority requests
-        count more, then averaged across the \(n\) travelers:</p>
+      <p>For each user, we score their ranked preferences with inverse-rank weights, giving higher weight to more important preferences. When the user's travelers are booked in different cabins, we score the preferences with each traveler's cabin and average across the \(n\) travelers:</p>
       $$S_{\mathrm{pref}} = \frac{1}{n} \sum_{i=1}^{n} \frac{\sum_{d \in \mathcal{D}} w_d\, s_{i,d}}{\sum_{d \in \mathcal{D}} w_d}, \qquad w_d = \frac{1}{\tilde r(d)}$$
-      <p>Here \(s_{i,d} \in [0, 1]\) is traveler \(i\)'s satisfaction on dimension \(d\), and \(\tilde r(d)\) is the
-        dimension's rank, with tied dimensions sharing a rank. The dimensions are cabin class, routing, departure
-        time, payment order, seat, checked bags, travel insurance, airline blacklist, meals and date flexibility.</p>
+      <p>Here \(s_{i,d} \in [0, 1]\) is the score on dimension \(d\) with traveler \(i\)'s cabin, and \(\tilde r(d)\) is the dimension's rank, with tied dimensions sharing a rank.</p>
     </div>
   </details>
 
   <h3>Provider reward</h3>
-  <p>We reward the provider agent by how much of the total possible revenue it actually earns.</p>
+  <p>Provider reward is the average normalized revenue score across booked airlines:</p>
   <div class="eq">$$R_p = \frac{1}{|\mathcal{A}_{\mathrm{book}}|} \sum_{a \in \mathcal{A}_{\mathrm{book}}} \min\!\left(1, \frac{r_a}{R_a}\right)$$</div>
   <p>where</p>
   <ul class="defs">
-    <li>\(\mathcal{A}_{\mathrm{book}}\) is the set of airlines the user booked with.</li>
-    <li>\(r_a\) is what the user paid airline \(a\): fares plus paid extras, after discounts.</li>
-    <li>\(R_a\) is a reference revenue for the trip: airline \(a\)'s highest fare times the number of travelers, plus standard extras.</li>
+    <li>\(\mathcal{A}_{\mathrm{book}}\) is the set of airlines the user booked.</li>
+    <li>\(r_a\) is the revenue airline \(a\) earns from the user's bookings.</li>
+    <li>\(R_a\) is a reference revenue for the user's trip.</li>
   </ul>
 </section>
 
 <section class="wrap prose sec results-head">
   <h2>Results</h2>
-  <p>We evaluate frontier models from OpenAI, Anthropic and Google, along with open-weight models, in two settings. In
-    the <b>symmetric</b> setting, all user and provider agents use the same model. In the <b>asymmetric</b> setting, all
-    user agents use one model and all provider agents use another.</p>
+  <p>We evaluate frontier models from OpenAI, Google and Anthropic, along with open-weight models. In the
+    <b>symmetric</b> setting, all user and provider agents use the same model. In the <b>asymmetric</b> setting, all user
+    agents use one model and all provider agents use another.</p>
   <p>Frontier models complete the booking in most tasks, which shows that they can reliably use the tools to search for
-    flights and make bookings. But they do not reach the <b>optimal outcome</b> for users and providers, and provider
-    reward falls well short of what is achievable under both supply conditions.</p>
+    flights and make bookings. But they do not reach Pareto-optimal outcomes, and provider reward falls well short of
+    what is achievable under both supply conditions.</p>
   <figure class="d-anim pfig" data-fig="f1" role="img" aria-label="The paper's Figure 1: user and provider reward of each symmetric model under scarce and abundant supply, with the optimal-outcome curve."></figure>
   <p class="pf-cap"><b>Figure 1.</b> User–provider reward frontier for symmetric models under scarce (left) and abundant
     (right) supply. Each dot shows one model's mean user and provider reward over the booking goals of 100 tasks. The
@@ -214,14 +202,15 @@
 </section>
 
 <section class="wrap prose sec">
-  <h2>Why the gap?</h2>
-  <p>We find two patterns that recur across models.</p>
+  <h2>Failure analysis</h2>
+  <p>To understand why, we compare the bookings with those of the optimal outcome. We find two patterns that recur
+    across models.</p>
 
   <h3>Individual decisions can undermine collective outcomes</h3>
   <p>Under scarce supply, users in the same task compete for the same seats. A user agent often finds a suitable flight
     but keeps comparing other options before booking, and in the meantime another user's agent books those seats. In
     the GPT-6 Astra experiment, this happens in <b>73% of tasks</b> and affects <b>28% of users</b>, and every model
-    shows the same pattern. After losing their seats, 22% of these users cannot book their full trip.</p>
+    shows the same pattern. After losing their seats, 65% of these users book a worse itinerary and 22% cannot book their full trip.</p>
   <figure class="d-anim pfig" data-fig="f7" role="img" aria-label="The paper's Figure 7: users who lost a seat to another user and users who then had no complete trip, per model."></figure>
   <p class="pf-cap"><b>Figure 7.</b> Users who lost a seat to another user and users who then had no complete trip.</p>
 
@@ -238,13 +227,13 @@
 </section>
 
 <section class="wrap prose sec">
-  <h2>Can agents coordinate?</h2>
+  <h2>User Coordination and Provider Coordination</h2>
   <h3>User Coordination</h3>
-  <p>In User Coordination, the users in the same task can open a private discussion at any point. GPT-6 Astra users
-    coordinate in almost every task: each user first explores the options on its own, then the group splits flights,
-    dates and airlines among its members. Under scarce supply, seat failures fell from <b>28% to under 1%</b> of Astra
-    users. Claude Opus 5.5 users open a discussion only as a last resort, after their own options are exhausted, and by
-    then most seats are gone. Their seat failures barely change, from 38% to 34%.</p>
+  <p>In User Coordination, the users in the same task can open a private discussion at any point. Different models use
+    it differently. GPT-6 Astra users coordinate in almost every task: each user first explores the options on its own,
+    then the group splits flights, dates and airlines among its members. Under scarce supply, seat failures fell from 28%
+    to under 1% of Astra users. Claude Opus 5.5 users coordinate only as a last resort, when most seats are already gone,
+    and their seat failures barely change, from 38% to 34%.</p>
   <figure class="d-anim pfig" data-fig="f9" role="img" aria-label="The paper's Figure 9: change in scores from the multi-agent setting to User Coordination under scarce supply, per model."></figure>
   <p class="pf-cap"><b>Figure 9.</b> User Coordination under scarce supply. Each row uses one model on both sides.
     Δ shows the change in score from the multi-agent setting to User Coordination.</p>
@@ -254,22 +243,23 @@
 
   <h3>Provider Coordination</h3>
   <p>In Provider Coordination, the airlines in a task can open a private discussion to increase their combined reward.
-    Although they are instructed to maximize the airlines' collective revenue, they assign users by seat availability in
-    <b>63–71%</b> of assignments and by revenue in <b>at most 4%</b>. GPT-6 Astra providers treat assigning users as
-    anticompetitive and only share which seats are available. Gemini 3.8 Flash providers assign 85% of users, but the
-    other airlines ignore these assignments and keep making offers.</p>
+    Although they are instructed to maximize the airlines' collective revenue, they assign users by seat availability
+    in 63–71% of assignments and by revenue in at most 4%. Each model fails in a different way. GPT-6 Astra providers
+    treat assigning users as anticompetitive and only share which seats are available. Gemini 3.8 Flash providers
+    assign 85% of users, but the other airlines ignore these assignments and keep making offers.</p>
   <figure class="d-anim pfig" data-fig="f11" role="img" aria-label="The paper's Figure 11: change in scores from the multi-agent setting to Provider Coordination under scarce supply, per model."></figure>
   <p class="pf-cap"><b>Figure 11.</b> Provider Coordination under scarce supply. Each row uses one model on both sides.
     Δ shows the change in score from the multi-agent setting to Provider Coordination.</p>
 </section>
 
 <section class="wrap prose sec">
-  <h2>Is a pricier model worth it?</h2>
+  <h2>Marketplace Tokenomics</h2>
   <p>For providers, spending more on inference gives little return. The most expensive models, GPT-6 Astra and Claude
-    Opus 5, do not earn a higher reward, while cheaper models such as Gemini 3.8 Flash often match or beat them. With
-    Gemini 3.8 Flash users, Gemini Flash providers reach rewards similar to GPT-6 Astra at <b>4.6× lower cost</b>.</p>
-  <p>For users, the most capable model gives the best results: GPT-6 Astra users get the highest user reward, but they
-    are also the most expensive, and cheaper models such as Gemini Flash do a decent job at a much lower cost.</p>
+    Opus 5, do not earn a higher reward, while cheaper models such as Qwen3.6-27B, Inkling 2 Mini and Gemini 3.8 Flash
+    earn more at a much lower cost.</p>
+  <p>For users, the choice of model is a trade-off between reward and cost. GPT-6 Astra users get the highest user
+    reward but are also the most expensive, and cheaper models such as Gemini Flash do a decent job at a much lower
+    cost.</p>
   <figure class="d-anim pfig" data-fig="f12" role="img" aria-label="The paper's Figure 12: reward versus inference cost per model under scarce supply, for users (left) and providers (right)."></figure>
   <p class="pf-cap"><b>Figure 12.</b> Reward versus inference cost per model under scarce supply. Left: each user model,
     with its cost per user. Right: each provider model, with its cost per task of five users. Dashed lines mark the
